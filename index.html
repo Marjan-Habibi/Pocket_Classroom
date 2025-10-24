@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="fa">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pocket Classroom</title>
+  <link rel="icon" href="logo_pc.png" type="images/x-icon" />
+
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet"/>
+
+  <!-- project styles -->
+  <link rel="stylesheet" href="style.css">
+
+  <style>
+    /* ---------- theme similar to palettemaker.app ---------- */
+    :root{
+      --nav-bg: #0f1724;
+      --muted: #9aa4b2;
+      --accent: #00b9e5;
+      --radius: 12px;
+      --bg: linear-gradient(180deg,#0b1220 0%, #071021 100%);
+      --text: #e6eefc;
+    }
+
+    body{
+      margin:0;
+      font-family: Inter, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height:100vh;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      padding:28px;
+      transition: background 0.3s ease, color 0.3s ease;
+    }
+
+    .site-header { max-width:1100px; margin:0 auto; }
+
+    .navbar {
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border: 1px solid rgba(255,255,255,0.04);
+      border-radius: var(--radius);
+      padding: 10px 14px;
+      box-shadow: 0 8px 30px rgba(2,6,23,0.6), 0 1px 0 rgba(255,255,255,0.02) inset;
+      backdrop-filter: blur(6px) saturate(120%);
+      transition: background 0.3s ease;
+    }
+
+    .brand{ display:flex; gap:10px; align-items:center; text-decoration:none; color:#fff; font-weight:700; }
+    .brand .logo{ width:36px; height:36px; border-radius:8px; display:inline-grid; place-items:center; background: linear-gradient(135deg,#7c3aed,#06b6d4); font-weight:800; color:white; font-size:16px; }
+    .nav-link { color: rgba(226,232,240,0.9) !important; font-weight:600; padding:8px 12px; border-radius:8px; transition:.18s; }
+    .nav-link:hover { color:#fff !important; background: rgba(255,255,255,0.02); transform: translateY(-3px); text-decoration:none; }
+    .nav-link.active { color:white !important; background: linear-gradient(90deg, rgba(96,165,250,0.12), rgba(99,102,241,0.08)); box-shadow: 0 6px 20px rgba(96,165,250,0.06); }
+    .nav-actions { display:flex; gap:10px; align-items:center; }
+    .icon-btn { background: transparent; border:1px solid rgba(255,255,255,0.04); color:var(--muted); padding:8px; border-radius:8px; min-width:40px; display:inline-flex; align-items:center; justify-content:center; transition:all .3s; }
+    .icon-btn:hover { color:#fff; border-color: rgba(255,255,255,0.08); }
+    .cta { background: linear-gradient(90deg,#60a5fa,#7dd3fc); color: #05203a; padding:8px 14px; border-radius:10px; font-weight:700; box-shadow: 0 8px 30px rgba(96,165,250,0.08); border: none; }
+
+    @media (max-width: 992px) { .brand .text { display:none; } }
+
+    /* Light mode */
+    body.light { background: linear-gradient(180deg,#f5f5f5 0%, #dcdfe3 100%); color: #0b1220; }
+    body.light .navbar { background: rgba(255,255,255,0.7); box-shadow: 0 4px 20px rgba(0,0,0,0.06); }
+    body.light .nav-link { color:#333 !important; }
+    body.light .nav-link.active { background: rgba(96,165,250,0.12); }
+    body.light .icon-btn { color:#333; border-color:rgba(0,0,0,0.08); }
+
+    /* small helpers for panels/cards used by library/author */
+    .pc-container{ max-width:1100px; margin:20px auto; }
+    .pc-panel{ background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); padding:18px; border-radius:12px; border:1px solid rgba(255,255,255,0.03); }
+    .pc-panel-header{ display:flex; justify-content:space-between; align-items:center; gap:12px; }
+    .pc-title{ margin:0 0 6px 0; font-size:1.2rem; }
+    .pc-subtitle{ margin:0; color:var(--muted); font-size:0.9rem; }
+    .pc-actions{ display:flex; gap:8px; align-items:center; }
+    .pc-btn{ background:transparent; border:1px solid rgba(255,255,255,0.04); padding:8px 12px; border-radius:8px; color:var(--text); cursor:pointer; }
+    .pc-btn.pc-primary{ background:linear-gradient(90deg,#60a5fa,#7dd3fc); color:#05203a; border:none; }
+    .pc-capsules{ margin-top:12px; display:flex; flex-direction:column; gap:10px; }
+
+    .card.dark-card{ background: rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.03); border-radius:10px; }
+    .flashcard-card .card{ background: rgba(255,255,255,0.015); border-radius:10px; }
+    .pane{ display:none; }
+    .pane.active{ display:block; }
+    .muted-small{ color:var(--muted); font-size:0.9rem; }
+    pre.json-out{ background:rgba(0,0,0,0.15); padding:10px; border-radius:8px; max-height:180px; overflow:auto; color:var(--text); }
+
+    /* utility */
+    .small-muted{ color:var(--muted); }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <nav class="navbar navbar-expand-lg">
+      <div class="container-fluid">
+        <a class="brand" href="#" aria-label="Home" id="brandLink">
+          <span class="logo">PC</span>
+          <span class="text">Pocket<span style="color:#7dd3fc">Classroom</span></span>
+        </a>
+
+        <button class="navbar-toggler btn btn-sm" type="button" data-bs-toggle="collapse" data-bs-target="#topNav">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="topNav">
+          <ul class="navbar-nav ms-auto mb-2 mb-lg-0 align-items-lg-center">
+            <li class="nav-item"><a class="nav-link" href="library.html">Library</a></li>
+            <li class="nav-item"><a class="nav-link" href="author.html">Author</a></li>
+            <li class="nav-item"><a class="nav-link active" href="index.html">Learn</a></li>
+          </ul>
+
+          <div class="nav-actions ms-lg-3 d-flex align-items-center">
+            <button class="icon-btn" id="themeToggle" aria-label="Theme" title="Theme">
+              <i class="bi bi-sun-fill"></i>
+            </button>
+            <a href="https://palettemaker.com/app" class="btn cta ms-2" target="_blank" rel="noopener">Open App</a>
+          </div>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <!-- ========== PAGES ========== -->
+  <!-- Learn page -->
+  
+  <main id="learnPage" class="container-fluid py-4">
+    <div class="row gx-4 justify-content-center">
+      <div class="col-12 col-lg-9">
+        <div class="card dark-card mb-4">
+          <div class="card-body">
+
+            <div class="d-flex justify-content-between align-items-start mb-3">
+              <div>
+                <h5 class="mb-1">Learn</h5>
+                <small class="small-muted">Study a capsule in Notes, Flashcards, or Quiz mode</small>
+              </div>
+
+              <div class="d-flex align-items-center gap-2">
+                <select id="capsuleSelect" class="form-select form-select-sm me-2" style="min-width:180px;">
+                  <option value="web">Intro to Web Basics</option>
+                  <option value="html">HTML Basics</option>
+                </select>
+                <button id="exportBtn" class="btn btn-sm btn-primary">Export</button>
+             </div>
+            </div>
+
+            <!-- Tabs -->
+            <ul class="nav nav-pills mb-3" id="modeTabs">
+              <li class="nav-item"><a class="nav-link" data-mode="notes" href="#">Notes</a></li>
+              <li class="nav-item"><a class="nav-link active" data-mode="flash" href="#">Flashcards</a></li>
+              <li class="nav-item"><a class="nav-link" data-mode="quiz" href="#">Quiz</a></li>
+            </ul>
+
+            <!-- Content container -->
+            <div class="card flashcard-card">
+              <div class="card-body p-4 d-flex flex-column gap-3">
+
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                  <div class="small-muted"> <span id="progressLabel">1 / 3</span> • Press <kbd>space</kbd> to flip</div>
+                  <div class="d-flex gap-2 align-items-center">
+                    <button id="prevBtn" class="btn btn-ghost btn-sm" title="قبلی"><i class="bi bi-chevron-left"></i></button>
+                    <button id="nextBtn" class="btn btn-ghost btn-sm" title="بعدی"><i class="bi bi-chevron-right"></i></button>
+                  </div>
+                </div>
+
+                <!-- NOTES -->
+                <div id="notesPane" class="pane" style="display:none;">
+                  <div class="card p-3 mb-3" style="background:#192734;">
+                    <h6>Notes — Intro to Web</h6>
+                    <p class="small-muted">These are short capsule notes. You can edit this text or replace with server content.</p>
+                    <ul>
+                      <li>Web = Browser + Server + HTML/CSS/JS</li>
+                      <li>HTML provides structure</li>
+                      <li>CSS provides presentation</li>
+                      <li>JS provides behavior</li>
+                    </ul>
+                  </div>
+
+                  <div class="d-flex gap-2">
+                    <button id="startQuizFromNotes" class="btn btn-sm btn-accent">Start Quiz</button>
+                    <button id="backToFlashFromNotes" class="btn btn-sm btn-ghost">Go to Flashcards</button>
+                  </div>
+                </div>
+
+                <!-- FLASHCARDS -->
+                <div id="flashPane" class="pane" style="display:block;">
+                  <div class="card p-3" style="background:#152436;">
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                      <div>
+                        <h5 class="mb-0">Flashcards — <span id="capsuleTitle">Intro to Web Basics</span></h5>
+                        <small class="small-muted">Level: Beginner</small>
+                      </div>
+                    </div>
+
+                    <div id="flashcard" role="button" aria-label="flashcard" title="کلیک برای فلپ">
+                      <div id="flashcard-inner" style="position:relative;">
+                        <div class="flash-face front" style="position:relative;"><pre id="cardFront" style="font-size:1.15rem;">...</pre></div>
+                        <div class="flash-face back" style="display:none;"><pre id="cardBack" style="font-size:1rem;"></pre></div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="d-flex align-items-center gap-3 w-100 mt-3">
+                    <div class="small-muted">Progress</div>
+                    <div class="progress" style="width:160px; height:8px;">
+                      <div id="mainProgress" class="progress-bar" role="progressbar" style="width:0%"></div>
+                    </div>
+
+                    <div class="d-flex gap-2 ms-auto">
+                      <button id="markUnknown" class="btn btn-outline-danger btn-sm">Mark Unknown</button>
+                      <button id="markKnown" class="btn btn-success btn-sm">Mark Known</button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- QUIZ -->
+                <div id="quizPane" class="pane" style="display:none;">
+                  <div class="card p-3" style="background:#152436;">
+                    <h6>Quiz — Quick Check</h6>
+                    <div id="quizArea" class="mt-2">
+                      <!-- dynamic -->
+                    </div>
+                  </div>
+
+                  <div class="d-flex gap-2 mt-3">
+                    <button id="restartQuiz" class="btn btn-sm btn-ghost">Restart Quiz</button>
+                    <button id="backToFlashFromQuiz" class="btn btn-sm btn-ghost">Back to Flashcards</button>
+                  </div>
+
+                  <div class="mt-2">
+                    <div class="progress">
+                      <div id="quizProgress" class="progress-bar" style="width:0%"></div>
+                    </div>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+  </main>
+
+  <!-- Library page (hidden by default) -->
+  <main id="libraryPage" class="pc-container" style="display:none;">
+    <section class="pc-panel">
+      <div class="pc-panel-header">
+        <div>
+          <h2 class="pc-title">Your Capsules</h2>
+          <p class="pc-subtitle">Create, import, export, and manage learning capsules. All data stays in your browser.</p>
+        </div>
+
+        <div class="pc-actions">
+          <label class="pc-btn pc-ghost" for="importFile">Import JSON</label>
+          <input type="file" id="importFile" accept="application/json" style="display:none">
+          <button id="btnNew" class="pc-btn pc-primary">+ New Capsule</button>
+        </div>
+      </div>
+
+      <div id="capsules" class="pc-capsules" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <!-- Author page (hidden by default) -->
+  <section id="authorPage" class="container my-4" style="display:none;">
+    <div class="container my-4">
+      <div class="topbar d-flex justify-content-between align-items-center mb-3">
+        <div>
+          <h4 class="m-0">Pocket Classroom</h4>
+          <div class="small-muted">Author Capsule — draft notes, flashcards, and quizzes. Auto-saves locally.</div>
+        </div>
+        <div>
+          <button id="btn-back" class="btn btn-ghost btn-sm me-2">← Back</button>
+          <button id="btn-save" class="btn btn-accent btn-sm">Save</button>
+        </div>
+      </div>
+
+      <div class="row g-3">
+        <div class="col-12 col-md-6">
+          <section class="panel">
+            <div class="section-title">Meta</div>
+            <div class="meta-grid">
+              <div>
+                <label class="small-muted">Title <span style="color:var(--danger)">*</span></label>
+                <input id="meta-title" class="form-control compact-input" placeholder="Introduction to Unity" />
+                <div id="err-title" class="text-danger small d-none">Title required</div>
+                <div class="mt-2">
+                  <label class="small-muted">Description</label>
+                  <textarea id="meta-desc" class="form-control" rows="3" placeholder="Short description"></textarea>
+                </div>
+              </div>
+              <div>
+                <label class="small-muted">Notes (quick)</label>
+                <textarea id="notes-side" class="form-control notes-area" placeholder="Short notes..."></textarea>
+              </div>
+            </div>
+
+            <div class="row mt-3 g-2">
+              <div class="col-6">
+                <label class="small-muted">Subject</label>
+                <input id="meta-subject" class="form-control compact-input" placeholder="Gaming" />
+              </div>
+              <div class="col-6">
+                <label class="small-muted">Level</label>
+                <select id="meta-level" class="form-select compact-input">
+                  <option>Beginner</option><option>Intermediate</option><option>Advanced</option>
+                </select>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <div class="col-12 col-md-6">
+          <section class="panel">
+            <div class="section-title">Notes <span class="small-muted">(one idea per line)</span></div>
+            <textarea id="notes-area" class="form-control notes-area" placeholder="Unity is used for developing infrastructure and making games..."></textarea>
+          </section>
+        </div>
+
+        <div class="col-12 col-md-6">
+          <section class="panel">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <div class="section-title m-0">Flashcards</div>
+              <div>
+                <button id="add-flashcard" class="btn btn-ghost btn-sm">+ Add</button>
+                <button id="clear-flashcards" class="btn btn-ghost btn-sm ms-1">Clear</button>
+              </div>
+            </div>
+            <div id="flashcards-list"></div>
+            <div id="flashcards-empty" class="small-muted mt-2">No flashcards yet.</div>
+          </section>
+        </div>
+
+        <div class="col-12 col-md-6">
+          <section class="panel">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <div class="section-title m-0">Quiz</div>
+              <div>
+                <button id="add-quiz" class="btn btn-ghost btn-sm">+ Add</button>
+                <button id="clear-quiz" class="btn btn-ghost btn-sm ms-1">Clear</button>
+              </div>
+            </div>
+            <div id="quiz-list"></div>
+            <div id="quiz-empty" class="small-muted mt-2">No quiz questions yet.</div>
+          </section>
+        </div>
+      </div>
+
+      <div class="row mt-3">
+        <div class="col-12">
+          <section class="panel d-flex flex-column flex-lg-row gap-3 align-items-start">
+            <div class="flex-grow-1">
+              <div class="small-muted mb-1">Preview</div>
+              <div id="preview-area" class="card-block">Title will appear after typing</div>
+            </div>
+
+            <div class="flex-shrink-0" style="max-width:420px; width:100%;">
+              <div class="small-muted mb-1">Capsule JSON (saved)</div>
+              <pre id="json-out" class="json-out mb-2">{ /* capsule JSON appears after Save */ }</pre>
+              <div class="d-flex flex-wrap gap-2">
+                <input id="import-file" type="file" accept="application/json" class="form-control form-control-sm flex-grow-1" />
+                <button id="btn-export" class="btn btn-ghost btn-sm flex-shrink-0">Export</button>
+                <button id="btn-new" class="btn btn-ghost btn-sm flex-shrink-0">New</button>
+                <button id="btn-clear-draft" class="btn btn-ghost btn-sm flex-shrink-0">Clear Draft</button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Bootstrap bundle -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- Inline: small UI scripts (theme toggle, page switching, space-fix, learn tabs) -->
+  <script>
+    // Theme toggle
+    const toggle = document.getElementById("themeToggle");
+    const icon = toggle.querySelector("i");
+    toggle.addEventListener("click", () => {
+      document.body.classList.toggle("light");
+      icon.classList.toggle("bi-sun-fill");
+      icon.classList.toggle("bi-moon-fill");
+    });
+
+    // pages
+    const pages = {
+      learn: document.querySelector('#learnPage'),
+      library: document.querySelector('#libraryPage'),
+      author: document.querySelector('#authorPage')
+    };
+
+    // show only Learn initially
+    Object.values(pages).forEach(p => { if(p) p.style.display = 'none'; });
+    if(pages.learn) pages.learn.style.display = 'block';
+
+    // navbar links
+    document.querySelectorAll('.nav-link').forEach(link => {
+      link.addEventListener('click', e => {
+        e.preventDefault();
+        document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+        link.classList.add('active');
+
+        Object.values(pages).forEach(p => { if(p) p.style.display = 'none'; });
+        const target = link.getAttribute('href') || '';
+        if(target.includes('library')) { if(pages.library) pages.library.style.display = 'block'; }
+        else if(target.includes('author')) { if(pages.author) pages.author.style.display = 'block'; }
+        else { if(pages.learn) pages.learn.style.display = 'block'; }
+      });
+    });
+
+    /* Ensure Space inserts space inside focused inputs/textarea/contenteditable */
+    (function(){
+      function allowSpaceCapture(e){
+        try {
+          if (e.key !== ' ' && e.code !== 'Space' && e.keyCode !== 32) return;
+          var active = document.activeElement;
+          if (!active) return;
+          var tag = (active.tagName || '').toLowerCase();
+          var isEditable = tag === 'textarea' ||
+                           (tag === 'input' && !/^(button|submit|checkbox|radio|range|image)$/i.test(active.type)) ||
+                           active.isContentEditable;
+          if (!isEditable) return;
+          if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+          if (e.stopPropagation) e.stopPropagation();
+        } catch (err) { console.warn('space-fix error', err); }
+      }
+      document.addEventListener('keydown', allowSpaceCapture, true);
+      document.querySelectorAll('input, textarea, [contenteditable]').forEach(function(el){
+        el.setAttribute('spellcheck','true');
+        el.setAttribute('autocomplete','on');
+        el.style.whiteSpace = 'pre-wrap';
+      });
+    })();
+
+    // Learn tabs (Notes / Flash / Quiz)
+    const modeTabs = document.querySelectorAll('#modeTabs .nav-link');
+    const panes = {
+      notes: document.getElementById('notesPane'),
+      flash: document.getElementById('flashPane'),
+      quiz: document.getElementById('quizPane')
+    };
+    modeTabs.forEach(tab => {
+      tab.addEventListener('click', e => {
+        e.preventDefault();
+        const mode = tab.dataset.mode;
+        modeTabs.forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        Object.keys(panes).forEach(m => panes[m]?.classList.remove('active'));
+        panes[mode]?.classList.add('active');
+      });
+    });
+
+    
+  </script>
+
+  <!-- Inline: Refactored Library script (replaces external library.js) -->
+ 
+  <!-- External app scripts (if you have them locally) -->
+  <script src="learn.js"></script>
+  <!-- note: library.js removed because inline refactor is present -->
+  <script src="author.js"></script>
+  <script src="library.js"></script>
+</body>
+</html>
